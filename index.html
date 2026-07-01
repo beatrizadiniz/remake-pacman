@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Neo-Pac // Cyberpunk Maze Action</title>
+    <!-- Fontes Google para visual futurista -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="game-wrapper">
+        <!-- HUD Principal -->
+        <header id="game-hud" class="hud-neon hidden">
+            <div class="hud-item score-box">
+                <span class="hud-label">SCORE</span>
+                <span id="score-val" class="hud-value">000000</span>
+            </div>
+            
+            <div class="hud-item level-box">
+                <span class="hud-label">WORLD</span>
+                <span id="world-val" class="hud-value">1: NEON GRID</span>
+            </div>
+
+            <div id="frenzy-container" class="hud-item frenzy-box">
+                <span class="hud-label">FRENZY CHRG</span>
+                <div class="frenzy-bar-bg">
+                    <div id="frenzy-bar-fill" class="frenzy-bar-fill"></div>
+                </div>
+            </div>
+
+            <div class="hud-item lives-box">
+                <span class="hud-label">LIVES</span>
+                <div id="lives-container" class="lives-container">
+                    <!-- Gerado dinamicamente com corações/ícones neon -->
+                </div>
+            </div>
+
+            <div class="hud-item pause-box">
+                <span class="hud-label">SYSTEM</span>
+                <button id="btn-pause-hud" class="hud-pause-btn">‖</button>
+            </div>
+        </header>
+
+        <!-- Canvas do Jogo -->
+        <div id="canvas-container">
+            <canvas id="game-canvas" width="800" height="800"></canvas>
+            
+            <!-- Radar de Proximidade (Setas nas Bordas da Tela) -->
+            <div id="radar-overlay"></div>
+        </div>
+
+        <!-- Tela Inicial / Menu -->
+        <div id="screen-menu" class="screen-overlay active">
+            <div class="cyber-card">
+                <h1 class="glitch-title" data-text="NEO-PAC">NEO-PAC</h1>
+                <p class="subtitle">CYBERPUNK MAZE ESCAPE</p>
+                
+                <div class="start-prompt">
+                    <button id="btn-start" class="cyber-btn">INICIAR CONEXÃO</button>
+                    <p class="touch-hint">Requer interação para inicializar subsistemas de áudio</p>
+                </div>
+
+                <div class="instructions">
+                    <div class="instr-col">
+                        <h3>DESKTOP</h3>
+                        <p>⌨️ WASD / Setas</p>
+                        <p>Fazer curvas antecipadamente ganha momento</p>
+                    </div>
+                    <div class="instr-col">
+                        <h3>MOBILE</h3>
+                        <p>👆 Arrastar (Swipe)</p>
+                        <p>Deslize na direção desejada antes da curva</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tela de Pausa -->
+        <div id="screen-pause" class="screen-overlay hidden">
+            <div class="cyber-card mini">
+                <h2>PAUSA DE SISTEMA</h2>
+                <p>CONEXÃO TEMPORARIAMENTE RETIDA</p>
+                <button id="btn-resume" class="cyber-btn mini">RETOMAR</button>
+            </div>
+        </div>
+
+        <!-- Tela de Game Over -->
+        <div id="screen-gameover" class="screen-overlay hidden">
+            <div class="cyber-card">
+                <h2 class="danger-title">CONEXÃO PERDIDA</h2>
+                <p class="subtitle">O labirinto consumiu seu núcleo de dados.</p>
+                
+                <div class="stats-summary">
+                    <p>Mundo Alcançado: <span id="final-world" class="highlight">1</span></p>
+                    <p>Pontuação Final: <span id="final-score" class="highlight">0</span></p>
+                </div>
+                
+                <button id="btn-restart" class="cyber-btn danger">REINICIAR SISTEMA</button>
+            </div>
+        </div>
+
+        <!-- Tela de Vitória -->
+        <div id="screen-victory" class="screen-overlay hidden">
+            <div class="cyber-card">
+                <h2 class="victory-title">REDE DEPURADA</h2>
+                <p class="subtitle">Você superou todos os mundos do mainframe!</p>
+                
+                <div class="stats-summary">
+                    <p>Pontuação Final: <span id="victory-score" class="highlight">0</span></p>
+                </div>
+                
+                <button id="btn-restart-victory" class="cyber-btn victory">REINICIAR MAIN FRAME</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts do Jogo -->
+    <script src="sound.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>

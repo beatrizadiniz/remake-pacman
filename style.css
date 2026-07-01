@@ -1,0 +1,478 @@
+/* ==========================================================================
+   NEO-PAC // CYBERPUNK STYLING SYSTEM
+   ========================================================================== */
+
+:root {
+    --bg-color: #05050d;
+    --panel-bg: rgba(10, 10, 25, 0.7);
+    --border-neon-cyan: #00f0ff;
+    --border-neon-pink: #ff0077;
+    --border-neon-green: #39ff14;
+    --border-neon-gold: #ffb700;
+    
+    --text-primary: #f0f0f8;
+    --text-muted: #8080a0;
+    
+    --neon-cyan: 0 0 10px #00f0ff, 0 0 20px rgba(0, 240, 255, 0.5);
+    --neon-pink: 0 0 10px #ff0077, 0 0 20px rgba(255, 0, 119, 0.5);
+    --neon-green: 0 0 10px #39ff14, 0 0 20px rgba(57, 255, 20, 0.5);
+    
+    --font-cyber: 'Orbitron', sans-serif;
+    --font-hud: 'Rajdhani', sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: var(--bg-color);
+    font-family: var(--font-hud);
+    color: var(--text-primary);
+}
+
+body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-image: 
+        radial-gradient(circle at 50% 50%, #150a25 0%, #05050d 100%),
+        linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%),
+        linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+    background-size: 100% 100%, 100% 4px, 6px 100%;
+}
+
+/* Container de Enquadramento */
+#game-wrapper {
+    position: relative;
+    width: 100vmin;
+    height: 100vmin;
+    max-width: 900px;
+    max-height: 900px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 10px;
+}
+
+/* ==========================================================================
+   HUD SYSTEM (INTERFACE)
+   ========================================================================== */
+#game-hud {
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--panel-bg);
+    border: 1px solid rgba(0, 240, 255, 0.3);
+    border-radius: 8px;
+    padding: 10px 15px;
+    margin-bottom: 10px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 0 15px rgba(0, 240, 255, 0.15), inset 0 0 10px rgba(0, 240, 255, 0.1);
+    z-index: 10;
+    transition: opacity 0.5s ease;
+}
+
+#game-hud.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.hud-item {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.hud-label {
+    font-size: 11px;
+    font-family: var(--font-cyber);
+    color: var(--text-muted);
+    letter-spacing: 2px;
+    margin-bottom: 2px;
+}
+
+.hud-value {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--border-neon-cyan);
+    text-shadow: var(--neon-cyan);
+    font-family: var(--font-cyber);
+}
+
+.level-box .hud-value {
+    color: var(--border-neon-pink);
+    text-shadow: var(--neon-pink);
+}
+
+/* Barra de Frenesi */
+.frenzy-box {
+    flex-grow: 1;
+    margin: 0 20px;
+    max-width: 250px;
+}
+
+.frenzy-bar-bg {
+    width: 100%;
+    height: 8px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+    overflow: hidden;
+    border: 1px solid rgba(57, 255, 20, 0.2);
+}
+
+.frenzy-bar-fill {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, #39ff14, #00f0ff);
+    box-shadow: 0 0 8px #39ff14;
+    transition: width 0.1s linear;
+}
+
+/* Vidas (Neo Icons) */
+.lives-container {
+    display: flex;
+    gap: 5px;
+}
+
+.live-indicator {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--border-neon-cyan);
+    box-shadow: var(--neon-cyan);
+    display: inline-block;
+    animation: pulse 1.5s infinite alternate;
+}
+
+@keyframes pulse {
+    0% { transform: scale(0.9); opacity: 0.7; }
+    100% { transform: scale(1.1); opacity: 1; }
+}
+
+/* ==========================================================================
+   CANVAS & RADAR
+   ========================================================================== */
+#canvas-container {
+    position: relative;
+    width: 100%;
+    flex-grow: 1;
+    aspect-ratio: 1 / 1;
+    border: 2px solid rgba(255, 0, 119, 0.3);
+    box-shadow: 0 0 25px rgba(255, 0, 119, 0.1);
+    border-radius: 12px;
+    background: #000003;
+    overflow: hidden;
+}
+
+#game-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+/* Overlay do Radar (Setas coloridas indicando fantasmas) */
+#radar-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 5;
+}
+
+.radar-arrow {
+    position: absolute;
+    width: 0;
+    height: 0;
+    border-style: solid;
+    opacity: 0.8;
+}
+
+/* ==========================================================================
+   OVERLAYS E TELAS
+   ========================================================================== */
+.screen-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: rgba(3, 3, 10, 0.85);
+    backdrop-filter: blur(8px);
+    z-index: 100;
+    transition: opacity 0.4s ease, visibility 0.4s ease;
+}
+
+.screen-overlay.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.cyber-card {
+    background: var(--panel-bg);
+    border: 2px solid var(--border-neon-cyan);
+    box-shadow: 0 0 30px rgba(0, 240, 255, 0.2), inset 0 0 15px rgba(0, 240, 255, 0.1);
+    border-radius: 16px;
+    padding: 40px;
+    text-align: center;
+    max-width: 90%;
+    width: 480px;
+    animation: floatCard 4s ease-in-out infinite;
+}
+
+.cyber-card.mini {
+    width: 320px;
+    padding: 25px;
+    border-color: var(--border-neon-pink);
+    box-shadow: 0 0 30px rgba(255, 0, 119, 0.2);
+}
+
+@keyframes floatCard {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+}
+
+/* Título Glitch */
+.glitch-title {
+    font-size: 54px;
+    font-weight: 900;
+    font-family: var(--font-cyber);
+    color: #fff;
+    letter-spacing: 6px;
+    position: relative;
+    text-shadow: 0 0 10px rgba(255,255,255,0.8), 2px 2px 0 #ff0077, -2px -2px 0 #00f0ff;
+    margin-bottom: 5px;
+}
+
+.danger-title {
+    font-size: 38px;
+    font-family: var(--font-cyber);
+    color: #ff0055;
+    text-shadow: 0 0 10px #ff0055, 0 0 20px rgba(255,0,85,0.5);
+    margin-bottom: 10px;
+    letter-spacing: 2px;
+}
+
+.victory-title {
+    font-size: 38px;
+    font-family: var(--font-cyber);
+    color: var(--border-neon-green);
+    text-shadow: var(--neon-green);
+    margin-bottom: 10px;
+    letter-spacing: 2px;
+}
+
+.subtitle {
+    font-size: 14px;
+    color: var(--text-muted);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 30px;
+}
+
+/* Botões Cyber */
+.cyber-btn {
+    background: transparent;
+    border: 2px solid var(--border-neon-cyan);
+    color: #fff;
+    font-family: var(--font-cyber);
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    padding: 15px 30px;
+    border-radius: 8px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    box-shadow: 0 0 15px rgba(0, 240, 255, 0.2);
+    text-transform: uppercase;
+}
+
+.cyber-btn:hover {
+    background: #00f0ff;
+    color: #000;
+    box-shadow: 0 0 25px #00f0ff;
+    transform: scale(1.05);
+}
+
+.cyber-btn.danger {
+    border-color: var(--border-neon-pink);
+    box-shadow: 0 0 15px rgba(255, 0, 119, 0.2);
+}
+.cyber-btn.danger:hover {
+    background: #ff0077;
+    color: #fff;
+    box-shadow: 0 0 25px #ff0077;
+}
+
+.cyber-btn.victory {
+    border-color: var(--border-neon-green);
+    box-shadow: 0 0 15px rgba(57, 255, 20, 0.2);
+}
+.cyber-btn.victory:hover {
+    background: #39ff14;
+    color: #000;
+    box-shadow: 0 0 25px #39ff14;
+}
+
+.cyber-btn.mini {
+    padding: 10px 20px;
+    font-size: 14px;
+}
+
+.start-prompt {
+    margin-bottom: 35px;
+}
+
+.touch-hint {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 8px;
+}
+
+/* Painel de Instruções */
+.instructions {
+    display: flex;
+    justify-content: space-between;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding-top: 25px;
+    gap: 20px;
+}
+
+.instr-col {
+    flex: 1;
+    text-align: left;
+}
+
+.instr-col h3 {
+    font-size: 12px;
+    font-family: var(--font-cyber);
+    color: var(--text-primary);
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+    border-left: 2px solid var(--border-neon-pink);
+    padding-left: 6px;
+}
+
+.instr-col p {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+    line-height: 1.4;
+}
+
+/* Estatísticas Finais */
+.stats-summary {
+    margin: 25px 0;
+    padding: 15px;
+    background: rgba(0,0,0,0.3);
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.05);
+}
+
+.stats-summary p {
+    font-size: 18px;
+    margin: 8px 0;
+    color: var(--text-muted);
+}
+
+.highlight {
+    font-family: var(--font-cyber);
+    font-weight: 700;
+    color: #fff;
+    text-shadow: 0 0 8px rgba(255,255,255,0.5);
+}
+
+
+/* Botão de Pause na HUD */
+.pause-box {
+    align-items: center;
+}
+
+.hud-pause-btn {
+    background: transparent;
+    border: 1.5px solid var(--border-neon-cyan);
+    color: var(--border-neon-cyan);
+    font-family: var(--font-cyber);
+    font-size: 13px;
+    font-weight: 900;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: all 0.3s ease;
+    box-shadow: 0 0 8px rgba(0, 240, 255, 0.2);
+    margin-top: 2px;
+    outline: none;
+}
+
+.hud-pause-btn:hover {
+    background: var(--border-neon-cyan);
+    color: #000;
+    box-shadow: var(--neon-cyan);
+    transform: scale(1.08);
+}
+
+/* ==========================================================================
+   RESPONSIVIDADE (MOBILE VS DESKTOP)
+   ========================================================================== */
+@media (max-width: 600px) {
+    #game-wrapper {
+        width: 100%;
+        height: 100%;
+        padding: 5px;
+        justify-content: flex-start;
+    }
+    
+    #game-hud {
+        padding: 6px 10px;
+        margin-bottom: 5px;
+    }
+    
+    .hud-value {
+        font-size: 16px;
+    }
+    
+    .hud-label {
+        font-size: 9px;
+    }
+    
+    .frenzy-box {
+        margin: 0 10px;
+    }
+    
+    .cyber-card {
+        padding: 20px;
+        border-radius: 12px;
+    }
+    
+    .glitch-title {
+        font-size: 36px;
+    }
+    
+    .instructions {
+        flex-direction: column;
+        gap: 15px;
+        padding-top: 15px;
+    }
+}
